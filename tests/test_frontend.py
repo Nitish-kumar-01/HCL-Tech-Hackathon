@@ -42,3 +42,12 @@ def test_fixtures_cover_all_eight_statuses():
     demo_path = Path(BASE_DIR) / "frontend" / "fixtures" / "demo_state.json"
     demo = json.loads(demo_path.read_text(encoding="utf-8"))
     assert len(demo["users"]) == 8
+
+
+def test_streamlit_app_renders_cleanly():
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(BASE_DIR / "streamlit_app.py"), default_timeout=15)
+    at.run()
+    assert not at.exception
+    assert any("AegisIQ" in title.value for title in at.title)

@@ -18,6 +18,19 @@ pytest -q
 uvicorn aegisiq.api.main:app --reload
 ```
 
+Or run the **Streamlit** UI locally:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+### Deploy on Streamlit Community Cloud
+
+1. Go to [share.streamlit.io](https://share.streamlit.io) and click **New app**.
+2. Select repository `Nitish-kumar-01/HCL-Tech-Hackathon`, branch `main`.
+3. Set **Main file path** to `streamlit_app.py`.
+4. Click **Deploy** (Python `3.11+` and `requirements.txt` are detected automatically; works offline with `LLM_PROVIDER=none`, or add `GEMINI_API_KEY` / `OPENAI_API_KEY` in App Secrets).
+
 Open `http://127.0.0.1:8000` (or `http://127.0.0.1:8000/?fixtures=1` to preview all UI card states without backend data).
 
 ## Architecture
