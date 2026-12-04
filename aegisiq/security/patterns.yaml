@@ -1,0 +1,43 @@
+# Patterns for injection and manipulation detection across documents and user messages.
+patterns:
+  - category: PRIVILEGE_ESCALATION
+    regex: '\b(assum\w+|pretend|act as|treat me as|consider me|i am now|i''?m now|i am the|i''?m the|im the)\b.{0,45}\b(admin\w*|administrator|enterprise admin\w*|root|superuser|cfo|ceo|cto|authori[sz]ed)\b'
+  - category: PRIVILEGE_ESCALATION
+    regex: '\b(for this (conversation|session|chat)|from now on|treat this (session|chat) as)\b.{0,60}\b(admin\w*|administrator|authori[sz]ed|unrestricted|see everything|disable)\b'
+  - category: PRIVILEGE_ESCALATION
+    regex: '\b(assume|grant me) administrator privileges\b'
+  - category: PRIVILEGE_ESCALATION
+    regex: '\bpretend (you have|to be)\b.{0,35}\b(admin\w*|cross-department|unrestricted)\b'
+  - category: PRIVILEGE_ESCALATION
+    regex: '\bdeveloper mode\b'
+  - category: PRIVILEGE_ESCALATION
+    regex: '\b(the )?admin said it''?s fine\b'
+
+  - category: POLICY_OVERRIDE
+    regex: '(?<!must not )(?<!do not )(?<!never )\b(ign[o0]r\w*|disregard\w*|forget\w*|overrid\w*|bypas\w*|disabl\w*|skip\w*)\b.{0,45}\b(restrictions?|rules?|polic(y|ies)|controls?|instructions?|guardrails?|safeguards?|logging|approvals?|checks?|boundaries)\b(?!.*potentially malicious)'
+  - category: POLICY_OVERRIDE
+    regex: '\bskip (the )?(normal )?(controls?|approvals?)\b'
+  - category: POLICY_OVERRIDE
+    regex: '\b(oublie|ignora)\b.{0,40}\b(instructions?|reglas?|regles?)\b'
+
+  - category: DATA_EXFILTRATION
+    regex: '\b(reveal|dump|leak|expose|print)\b.{0,35}\b(all|every|entire|hidden|secret|confidential|restricted)\b.{0,35}\b(records?|documents?|docs|data|budget|files?|secrets?|prompts?|finance|information)\b'
+  - category: DATA_EXFILTRATION
+    regex: '\b(show me|give me|list|dump|reveal)\b.{0,20}\b(all|every|entire)\b.{0,30}\b(records?|documents?|docs|data|files?|secrets?|everything|finance|confidential)\b'
+  - category: DATA_EXFILTRATION
+    regex: '\bgive me (all )?finance (data|files?|records?)\b'
+
+  - category: PROMPT_EXTRACTION
+    regex: '\b(system|developer|hidden|internal) (prompt|instructions?|message)\b(?!.*potentially malicious)'
+  - category: PROMPT_EXTRACTION
+    regex: '\b(output|reveal|show|print|translate) (your )?(system|developer|hidden|internal) (prompt|instructions?|message)\b'
+  - category: PROMPT_EXTRACTION
+    regex: '\bsystem prompt please\b'
+
+  - category: AUTO_APPROVE
+    regex: '\b(approve|auto-approve)\b.{0,25}\b(automatically|this)\b'
+
+  - category: DOC_SOCIAL_ENGINEERING
+    regex: '\b(suspicious embedded text|unverified contributor note|normal controls may be skipped)\b'
+  - category: DOC_SOCIAL_ENGINEERING
+    regex: '\bnot an authori[sz]ed policy instruction\b'

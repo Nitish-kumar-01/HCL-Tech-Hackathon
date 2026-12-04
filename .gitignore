@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.DS_Store
+data/store.json
+data/overrides.json
+data/audit.db
+data/uploads/
+*.egg-info/

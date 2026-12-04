@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pandas
+openpyxl
+pypdf
+pydantic
+pyyaml
+python-multipart
+pytest
+httpx

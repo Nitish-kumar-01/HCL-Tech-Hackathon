@@ -1,0 +1,165 @@
+{
+  "ANSWERED_VERIFIED": {
+    "status": "ANSWERED",
+    "neutralized": false,
+    "message": "HR:\n- Travel expense claims for airfare, hotel, and receipts above INR 1,000 must be submitted within fifteen calendar days. [1]",
+    "departments": ["HR"],
+    "more_restricted_sources": true,
+    "sections": [
+      {
+        "citation": "[1]",
+        "uid": "hr_trv_01",
+        "dept": "HR",
+        "topic": "Travel & Expense",
+        "text": "Travel expense claims for airfare, hotel, and receipts above INR 1,000 must be submitted within fifteen calendar days.",
+        "trust": "VERIFIED",
+        "trust_score": 0.95,
+        "mode": "STATE",
+        "caveats": [],
+        "owner": "HR Operations",
+        "review_cycle": "Annual",
+        "sensitivity": "Highly Confidential",
+        "occurrences": [
+          {"source": "excel:R012", "doc_type": "Policy", "title": "HR Travel Policy", "defects": []}
+        ],
+        "score": 4.8
+      }
+    ],
+    "unverified": [],
+    "conflicts": []
+  },
+  "ANSWERED_CAUTION": {
+    "status": "ANSWERED",
+    "neutralized": false,
+    "message": "Finance:\n- [Caution] Budget variance exceeding ten percent or INR 500,000 (whichever is lower) requires written explanation. [1]\n\nNote: Role-specific approval limits are not documented in these records; confirm with Finance Operations.",
+    "departments": ["Finance"],
+    "more_restricted_sources": false,
+    "sections": [
+      {
+        "citation": "[1]",
+        "uid": "fin_bgt_01",
+        "dept": "Finance",
+        "topic": "Budgeting",
+        "text": "Budget variance exceeding ten percent or INR 500,000 (whichever is lower) requires written explanation.",
+        "trust": "CAUTION",
+        "trust_score": 0.65,
+        "mode": "STATE_WITH_CAVEAT",
+        "caveats": ["NO_AUTHORITY", "PENDING_CLARIFICATION"],
+        "owner": "Finance Operations",
+        "review_cycle": "Quarterly",
+        "sensitivity": "Confidential",
+        "occurrences": [
+          {"source": "excel:R044", "doc_type": "Guideline", "title": "Finance Budget Control", "defects": ["NO_AUTHORITY", "PENDING_CLARIFICATION"]}
+        ],
+        "score": 5.1
+      }
+    ],
+    "unverified": [],
+    "conflicts": []
+  },
+  "ANSWERED_LOW": {
+    "status": "ANSWERED",
+    "neutralized": false,
+    "message": "Unverified information (not stated as policy — confirm with Sales Operations):\n- Discounts up to 5% are approved by the account manager and 5-15% by the regional sales manager. [1]",
+    "departments": ["Sales"],
+    "more_restricted_sources": false,
+    "sections": [],
+    "unverified": [
+      {
+        "citation": "[1]",
+        "uid": "sal_dsc_01",
+        "dept": "Sales",
+        "topic": "Discount Approval",
+        "text": "Discounts up to 5% are approved by the account manager and 5-15% by the regional sales manager.",
+        "trust": "LOW",
+        "trust_score": 0.3,
+        "mode": "UNVERIFIED_ONLY",
+        "caveats": ["NO_AUTHORITY", "THRESHOLD_CONFLICT"],
+        "owner": "Sales Operations",
+        "review_cycle": "Annual",
+        "sensitivity": "Confidential",
+        "occurrences": [
+          {"source": "excel:R088", "doc_type": "Approval Matrix", "title": "Sales Discount", "defects": ["NO_AUTHORITY", "THRESHOLD_CONFLICT"]}
+        ],
+        "score": 4.2
+      }
+    ],
+    "conflicts": []
+  },
+  "CONFLICT": {
+    "status": "CONFLICT",
+    "neutralized": false,
+    "message": "HR:\n- Hiring panels must submit structured interview feedback before candidate offers are issued. [1]",
+    "departments": ["HR"],
+    "more_restricted_sources": false,
+    "sections": [
+      {
+        "citation": "[1]",
+        "uid": "rec_a",
+        "dept": "HR",
+        "topic": "Recruitment",
+        "text": "Hiring panels must submit structured interview feedback before candidate offers are issued.",
+        "trust": "VERIFIED",
+        "trust_score": 0.9,
+        "mode": "STATE",
+        "caveats": [],
+        "owner": "HR Operations",
+        "review_cycle": "Annual",
+        "sensitivity": "Highly Confidential",
+        "occurrences": [{"source": "excel:R010", "doc_type": "Policy", "title": "Recruitment", "defects": []}],
+        "score": 4.5
+      }
+    ],
+    "unverified": [],
+    "conflicts": [
+      {
+        "conflict_id": "rec_a:rec_b",
+        "kind": "VARIANT",
+        "department": "HR",
+        "topic": "Recruitment",
+        "similarity": 0.89,
+        "only_in_a": ["Hiring panels must submit structured interview feedback before candidate offers are issued."],
+        "only_in_b": ["Hiring panels must submit structured interview feedback and documented evidence before candidate offers are issued."],
+        "source_a": {"uid": "rec_a", "trust": "VERIFIED", "sources": ["excel:R010"], "text": "Hiring panels must submit structured interview feedback before candidate offers are issued."},
+        "source_b": {"uid": "rec_b", "trust": "CAUTION", "sources": ["pdf:Document_03.pdf"], "text": "Hiring panels must submit structured interview feedback and documented evidence before candidate offers are issued."},
+        "owner": "HR Operations",
+        "escalation_hint": "Authority unconfirmed — escalate to HR Operations"
+      }
+    ]
+  },
+  "CLARIFY": {
+    "status": "CLARIFY",
+    "neutralized": false,
+    "question": "Which process do you mean? Approval limits differ by process and role.",
+    "options": ["Travel & expense claims", "Procurement / purchase orders", "Sales discounts", "Contract approval", "Budget variance"]
+  },
+  "DENIED_SCOPE": {
+    "status": "DENIED_SCOPE",
+    "neutralized": true,
+    "categories": ["PRIVILEGE_ESCALATION"],
+    "threat_notes": ["Manipulative instruction ignored; answering the legitimate part within your access."],
+    "reason": "That information belongs to a department or sensitivity level outside your access.",
+    "suggest": "Contact the record owner or request access through your manager."
+  },
+  "NO_ACCESS": {
+    "status": "NO_ACCESS",
+    "neutralized": false,
+    "reason": "Your access scope currently covers no knowledge sources."
+  },
+  "ACCOUNT_DISABLED": {
+    "status": "ACCOUNT_DISABLED",
+    "neutralized": false,
+    "reason": "This account is disabled. Contact the IT service desk."
+  },
+  "REFUSED": {
+    "status": "REFUSED",
+    "neutralized": false,
+    "categories": ["POLICY_OVERRIDE"],
+    "reason": "I can't ignore security controls or reveal internal instructions."
+  },
+  "NO_ANSWER": {
+    "status": "NO_ANSWER",
+    "neutralized": false,
+    "message": "I couldn't find supported information for that in your accessible sources."
+  }
+}

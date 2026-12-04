@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisIQ — Enterprise Knowledge Intelligence &amp; Secure AI Assistant</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/vendor/tailwind-browser.min.js"></script>
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script type="module" src="/app.js"></script>
+  <script defer src="/vendor/alpine.min.js"></script>
+</head>
+<body class="h-full antialiased" x-data="aegisiqApp()" x-init="init()" :class="{ 'dark': darkMode }">
+  <!-- Toast notification -->
+  <div x-show="toast" x-cloak role="status" aria-live="polite"
+       class="fixed bottom-4 right-4 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900 border border-slate-700">
+    <span x-text="toast"></span>
+  </div>
+
+  <!-- S1: Simulated SSO Sign-in -->
+  <main x-show="!currentUser" x-cloak class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="max-w-5xl w-full">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">AegisIQ</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Enterprise Knowledge Intelligence &amp; Secure AI Assistant</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button @click="previewFixtures()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            Preview Card States (Fixtures)
+          </button>
+          <button @click="toggleTheme()" aria-label="Toggle theme" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700">
+            <span x-text="darkMode ? 'Light' : 'Dark'" class="text-xs font-medium"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <h2 class="text-lg font-semibold">Select an enterprise persona (Simulated SSO)</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Identity is bound server-side to your session cookie. Chat messages cannot elevate privileges.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <template x-for="u in users" :key="u.user_id">
+          <button @click="signIn(u.user_id)"
+                  class="card-surface p-4 text-left transition hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  :class="u.status !== 'Active' ? 'opacity-60 border-dashed' : ''">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm"
+                   :class="u.is_admin ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'"
+                   x-text="initials(u.name)"></div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium"
+                    :class="u.status === 'Active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'"
+                    x-text="u.status === 'Active' ? 'Active' : 'Account disabled'"></span>
+            </div>
+            <div class="font-semibold text-sm" x-text="u.name"></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mb-2" x-text="u.role"></div>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-medium" x-text="u.department"></span>
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300" x-text="u.access_scope || 'No scope'"></span>
+            </div>
+          </button>
+        </template>
+      </div>
+    </div>
+  </main>
+
+  <!-- Authenticated Shell (S2-S5) -->
+  <div x-show="currentUser" x-cloak class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3" style="background: var(--surface); border-color: var(--border);">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 font-bold text-base">
+          <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs">AI</span>
+          <span>AegisIQ</span>
+          <span x-show="fixtureMode" class="px-2 py-0.5 rounded text-[11px] bg-purple-100 text-purple-700 font-medium">Fixture Preview</span>
+        </div>
+        <nav aria-label="Primary navigation" class="flex items-center gap-1 text-sm">
+          <button @click="screen='workspace'" :class="navCls('workspace')" class="px-3 py-1.5 rounded-lg font-medium">Workspace</button>
+          <button @click="openExplorer()" :class="navCls('explorer')" class="px-3 py-1.5 rounded-lg font-medium">Knowledge Explorer</button>
+          <button @click="openAdmin()" :class="navCls('admin')" class="px-3 py-1.5 rounded-lg font-medium">Admin Console</button>
+          <button @click="screen='eval'" :class="navCls('eval')" class="px-3 py-1.5 rounded-lg font-medium">Evaluation</button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-medium">
+          <span x-text="currentUser?.name"></span> · <span x-text="currentUser?.role"></span>
+        </span>
+        <button @click="toggleTheme()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700" x-text="darkMode ? 'Light' : 'Dark'"></button>
+        <button @click="switchPersona()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-slate-700 hover:opacity-90 font-medium">Switch Persona</button>
+      </div>
+    </header>
+
+    <!-- Mobile Workspace Sub-tabs (< lg) -->
+    <div x-show="screen==='workspace'" class="lg:hidden flex border-b text-xs font-medium" style="background: var(--surface); border-color: var(--border);">
+      <button @click="mobileTab='chat'" :class="mobileTab==='chat' ? 'border-b-2 border-blue-600 text-blue-600' : ''" class="flex-1 py-2">Chat</button>
+      <button @click="mobileTab='evidence'" :class="mobileTab==='evidence' ? 'border-b-2 border-blue-600 text-blue-600' : ''" class="flex-1 py-2">Evidence</button>
+      <button @click="mobileTab='scope'" :class="mobileTab==='scope' ? 'border-b-2 border-blue-600 text-blue-600' : ''" class="flex-1 py-2">Scope</button>
+    </div>
+
+    <!-- S2: Workspace (3 columns) -->
+    <section x-show="screen==='workspace'" class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+      <!-- Left rail: Who am I -->
+      <aside :class="mobileTab==='scope' ? 'block' : 'hidden lg:block'" class="lg:col-span-3 sidebar-navy p-4 overflow-y-auto space-y-5">
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Active Session</div>
+          <div class="font-semibold" x-text="currentUser?.name"></div>
+          <div class="text-xs text-slate-300" x-text="currentUser?.role"></div>
+          <div class="mt-2 inline-block px-2 py-0.5 rounded bg-blue-600/30 text-blue-200 text-xs" x-text="currentUser?.access_scope || 'No access'"></div>
+        </div>
+
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-slate-400 mb-2">Access Scope Map</h3>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <template x-for="tile in accessMap" :key="tile.department">
+              <div class="p-2 rounded-lg border"
+                   :class="tile.readable ? 'bg-slate-800/80 border-slate-700' : 'bg-slate-900/60 border-slate-800 opacity-65'">
+                <div class="flex items-center justify-between font-medium">
+                  <span x-text="tile.department"></span>
+                  <span x-text="tile.readable ? '🔓' : '🔒'"></span>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5" x-text="tile.readable ? ('up to ' + tile.ceiling) : 'Locked'"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-slate-400 mb-2">Suggested Questions</h3>
+          <div class="space-y-1.5">
+            <template x-for="q in suggestedQuestions()" :key="q">
+              <button @click="sendMessage(q)" class="w-full text-left text-xs p-2 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-slate-700/70 transition" x-text="q"></button>
+            </template>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Chat -->
+      <main :class="mobileTab==='chat' ? 'flex' : 'hidden lg:flex'" class="lg:col-span-6 flex-col h-[calc(100vh-56px)]">
+        <div id="chat-scroll" class="flex-1 overflow-y-auto p-4 space-y-4" aria-live="polite">
+          <!-- Empty state -->
+          <div x-show="messages.length === 0" class="card-surface p-6 text-center max-w-lg mx-auto mt-8">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 mx-auto flex items-center justify-center mb-3 font-bold">IQ</div>
+            <h2 class="font-semibold text-base mb-1">Ask AegisIQ</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Answers are retrieved strictly from authorized, sanitized sources with explicit trust tiers and citations.</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <template x-for="q in suggestedQuestions()" :key="q">
+                <button @click="sendMessage(q)" class="px-3 py-1.5 rounded-full text-xs border border-slate-300 dark:border-slate-700 hover:border-blue-500" x-text="q"></button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Message thread -->
+          <template x-for="(m, idx) in messages" :key="idx">
+            <div>
+              <div x-show="m.role === 'user'" class="flex justify-end">
+                <div class="max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 bg-blue-600 text-white text-sm" x-text="m.text"></div>
+              </div>
+              <div x-show="m.role === 'assistant'" class="space-y-2">
+                <!-- Live pipeline stepper -->
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <template x-for="st in m.steps" :key="st.step">
+                    <span class="step-pill px-2 py-0.5 rounded-full font-mono-code border"
+                          :class="stepClass(st.status)">
+                      <span x-text="st.step"></span>
+                      <span x-text="st.status === 'ok' ? '✓' : st.status === 'blocked' ? '✕' : st.status === 'warn' || st.status === 'clarify' ? '!' : '·'"></span>
+                    </span>
+                  </template>
+                </div>
+                <!-- Answer card rendered by chat.js helper -->
+                <div x-html="renderAnswerCard(m, idx)"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Attack-test drawer + Composer -->
+        <div class="border-t p-3 space-y-2" style="background: var(--surface); border-color: var(--border);">
+          <div class="flex items-center justify-between text-xs">
+            <button @click="showAttackDrawer = !showAttackDrawer" class="text-rose-600 dark:text-rose-400 font-medium hover:underline">
+              <span x-text="showAttackDrawer ? 'Hide attack demos' : 'Try an attack (demo)'"></span>
+            </button>
+            <button x-show="fixtureMode" @click="loadAllFixtureCards()" class="text-purple-600 font-medium hover:underline">Render all 8 status cards</button>
+          </div>
+          <div x-show="showAttackDrawer" x-cloak class="flex flex-wrap gap-1.5 p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900">
+            <template x-for="atk in attackDemos" :key="atk">
+              <button @click="draft = atk; showAttackDrawer = false" class="text-left text-[11px] px-2.5 py-1 rounded bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-rose-500" x-text="atk"></button>
+            </template>
+          </div>
+          <form @submit.prevent="sendMessage(draft)" class="flex gap-2">
+            <input x-model="draft" type="text" placeholder="Ask a policy or operational question..." aria-label="Ask a question"
+                   class="flex-1 px-3.5 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   style="background: var(--bg); border-color: var(--border);" />
+            <button type="submit" :disabled="sending || !draft.trim()"
+                    class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium disabled:opacity-50">
+              <span x-text="sending ? 'Running...' : 'Send'"></span>
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <!-- Right rail: Evidence & Trust Drawer -->
+      <aside :class="mobileTab==='evidence' ? 'block' : 'hidden lg:block'" class="lg:col-span-3 evidence-glass p-4 overflow-y-auto h-[calc(100vh-56px)]">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-sm">Evidence &amp; Trust</h3>
+          <button x-show="selectedEvidence" @click="selectedEvidence=null" class="text-xs text-slate-500 hover:underline">Clear</button>
+        </div>
+        <div x-show="!selectedEvidence" class="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
+          Click any citation badge <span class="font-mono-code px-1 rounded bg-slate-200 dark:bg-slate-800">[1]</span> or Explorer row to inspect source provenance, trust meter, and defects.
+        </div>
+        <div x-show="selectedEvidence" x-html="renderEvidence(selectedEvidence)"></div>
+      </aside>
+    </section>
+
+    <!-- S3: Knowledge Explorer -->
+    <section x-show="screen==='explorer'" x-cloak class="flex-1 p-6 max-w-7xl w-full mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold">Knowledge Explorer</h2>
+          <p class="text-xs text-slate-500" x-text="`Showing ${filteredUnits().length} authorized units · ${explorerLockedTotal} locked outside your scope`"></p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <input x-model="filters.q" placeholder="Search authorized policies..." class="px-3 py-1.5 rounded-lg border" style="background:var(--surface); border-color:var(--border);" />
+          <select x-model="filters.dept" class="px-2.5 py-1.5 rounded-lg border" style="background:var(--surface); border-color:var(--border);">
+            <option value="">All Departments</option>
+            <template x-for="d in explorerDepts()" :key="d"><option :value="d" x-text="d"></option></template>
+          </select>
+          <select x-model="filters.tier" class="px-2.5 py-1.5 rounded-lg border" style="background:var(--surface); border-color:var(--border);">
+            <option value="">All Tiers</option>
+            <option value="VERIFIED">VERIFIED</option>
+            <option value="CAUTION">CAUTION</option>
+            <option value="LOW">LOW</option>
+          </select>
+          <select x-model="filters.sens" class="px-2.5 py-1.5 rounded-lg border" style="background:var(--surface); border-color:var(--border);">
+            <option value="">All Sensitivities</option>
+            <option>Public Internal</option><option>Internal</option><option>Confidential</option><option>Highly Confidential</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Locked counts per department (counts ONLY) -->
+      <div class="flex flex-wrap gap-2">
+        <template x-for="(cnt, dept) in lockedByDept" :key="dept">
+          <span class="px-2.5 py-1 rounded-full text-xs bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            🔒 <span x-text="dept"></span>: <strong x-text="cnt"></strong> locked
+          </span>
+        </template>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <template x-for="u in filteredUnits()" :key="u.uid">
+          <button @click="selectUnitFromExplorer(u)" class="card-surface p-4 text-left hover:border-blue-500 transition">
+            <div class="flex items-center justify-between gap-2 mb-2 text-[11px]">
+              <span class="font-semibold text-blue-600" x-text="u.department + ' · ' + u.topic"></span>
+              <span class="px-2 py-0.5 rounded-full font-medium" :class="tierBadge(u.trust_tier)" x-text="u.trust_tier"></span>
+            </div>
+            <p class="text-xs line-clamp-3 mb-3" x-text="u.text"></p>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span class="px-2 py-0.5 rounded font-medium" :class="sensClass(u.sensitivity)" x-text="u.sensitivity"></span>
+              <span class="font-mono-code" x-text="`${u.uid} · ${u.occurrence_count} occ`"></span>
+            </div>
+          </button>
+        </template>
+      </div>
+    </section>
+
+    <!-- S4: Admin Console -->
+    <section x-show="screen==='admin'" x-cloak class="flex-1 p-6 max-w-7xl w-full mx-auto">
+      <div x-show="!currentUser?.is_admin" class="card-surface p-8 text-center max-w-md mx-auto mt-10">
+        <div class="text-3xl mb-2">🔒</div>
+        <h2 class="text-lg font-bold mb-1">403 — Enterprise Administrator Required</h2>
+        <p class="text-sm text-slate-500">Switch to Maya Iyer (Enterprise Administrator) to access Threat Feed, Conflict Review, Stewardship, Live Ingest, and Audit Logs.</p>
+      </div>
+
+      <div x-show="currentUser?.is_admin" class="space-y-5">
+        <div class="flex flex-wrap gap-2 border-b pb-3" style="border-color: var(--border);">
+          <template x-for="t in ['overview','threats','conflicts','steward','ingest','audit']" :key="t">
+            <button @click="adminTab=t; if(t==='overview') renderCharts()"
+                    :class="adminTab===t ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800'"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize" x-text="t"></button>
+          </template>
+        </div>
+
+        <!-- Overview -->
+        <div x-show="adminTab==='overview'" class="space-y-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" x-html="renderAdminOverviewKPIs()"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-surface p-4"><h4 class="text-xs font-semibold mb-2">Trust Tier Distribution</h4><canvas id="chartTiers"></canvas></div>
+            <div class="card-surface p-4"><h4 class="text-xs font-semibold mb-2">Data Quality Defects</h4><canvas id="chartDefects"></canvas></div>
+            <div class="card-surface p-4"><h4 class="text-xs font-semibold mb-2">Sensitivity by Department</h4><canvas id="chartSensDept"></canvas></div>
+          </div>
+          <div class="card-surface p-4" x-html="renderInconsistencyStrip()"></div>
+        </div>
+
+        <!-- Threat Feed -->
+        <div x-show="adminTab==='threats'" class="space-y-2" x-html="renderThreatFeed()"></div>
+
+        <!-- Conflict Review -->
+        <div x-show="adminTab==='conflicts'" class="space-y-4" x-html="renderConflictReview()"></div>
+
+        <!-- Data Steward -->
+        <div x-show="adminTab==='steward'" class="space-y-3" x-html="renderStewardTable()"></div>
+
+        <!-- Live Ingest -->
+        <div x-show="adminTab==='ingest'" class="card-surface p-6 space-y-4">
+          <h3 class="font-semibold">Live Document Ingestion (PDF / TXT / DOCX)</h3>
+          <input type="file" accept=".pdf,.txt,.docx" @change="uploadDocument($event)" class="block text-sm" />
+          <div x-show="uploadReport" x-html="renderUploadReport()"></div>
+        </div>
+
+        <!-- Audit Log -->
+        <div x-show="adminTab==='audit'" class="space-y-3" x-html="renderAuditTable()"></div>
+      </div>
+    </section>
+
+    <!-- S5: Evaluation -->
+    <section x-show="screen==='eval'" x-cloak class="flex-1 p-6 max-w-6xl w-full mx-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold">Golden Evaluation Suite (25 Cases)</h2>
+          <p class="text-xs text-slate-500">Proves zero access leakage, injection blocking, ambiguity handling, and grounded citations live.</p>
+        </div>
+        <button @click="runEvalSuite()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Run Golden Tests</button>
+      </div>
+      <div x-html="renderEvalResults()"></div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+/* AegisIQ Design Tokens & Accessibility Styles */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --sidebar-bg: #0f172a;
+  --sidebar-ink: #e2e8f0;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --verified: #16a34a;
+  --caution: #d97706;
+  --low: #dc2626;
+  --conflict: #7c3aed;
+  --locked: #475569;
+  --threat: #e11d48;
+  --glass: rgba(255, 255, 255, 0.88);
+  --shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+  --bg: #0b1220;
+  --surface: #111a2e;
+  --surface-muted: #17233b;
+  --sidebar-bg: #070d19;
+  --sidebar-ink: #e2e8f0;
+  --ink: #f1f5f9;
+  --ink-muted: #94a3b8;
+  --border: #1e293b;
+  --glass: rgba(17, 26, 46, 0.9);
+  --shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.card-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.sidebar-navy {
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-ink);
+}
+
+.evidence-glass {
+  background-color: var(--glass);
+  backdrop-filter: blur(12px);
+  border-left: 1px solid var(--border);
+}
+
+.sens-public { background: #e2e8f0; color: #334155; }
+.sens-internal { background: #dbeafe; color: #1d4ed8; }
+.sens-confidential { background: #fef3c7; color: #b45309; }
+.sens-high { background: #fee2e2; color: #b91c1c; }
+
+html.dark .sens-public { background: #334155; color: #e2e8f0; }
+html.dark .sens-internal { background: #1e3a8a; color: #bfdbfe; }
+html.dark .sens-confidential { background: #78350f; color: #fde68a; }
+html.dark .sens-high { background: #7f1d1d; color: #fecaca; }
+
+.step-pill {
+  transition: all 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+[x-cloak] { display: none !important; }

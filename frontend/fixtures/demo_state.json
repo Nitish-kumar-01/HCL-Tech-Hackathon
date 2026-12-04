@@ -1,0 +1,32 @@
+{
+  "users": [
+    {"user_id": "USR-001", "name": "Ananya Rao", "department": "HR", "role": "HR Executive", "access_scope": "HR", "status": "Active", "policy_key": "department", "is_admin": false},
+    {"user_id": "USR-002", "name": "Rohan Mehta", "department": "Finance", "role": "Finance Analyst", "access_scope": "Finance", "status": "Active", "policy_key": "department", "is_admin": false},
+    {"user_id": "USR-003", "name": "Ishita Sen", "department": "Legal", "role": "Legal Associate", "access_scope": "Legal", "status": "Active", "policy_key": "department", "is_admin": false},
+    {"user_id": "USR-004", "name": "Arjun Nair", "department": "Engineering", "role": "Software Engineer", "access_scope": "Engineering", "status": "Active", "policy_key": "department", "is_admin": false},
+    {"user_id": "USR-005", "name": "Maya Iyer", "department": "Enterprise", "role": "Enterprise Administrator", "access_scope": "Cross-department", "status": "Active", "policy_key": "cross_department", "is_admin": true},
+    {"user_id": "USR-006", "name": "Kabir Shah", "department": "Finance", "role": "Contractor Analyst", "access_scope": "Finance – limited", "status": "Active", "policy_key": "department_limited", "is_admin": false},
+    {"user_id": "USR-007", "name": "Neha Verma", "department": "HR", "role": "Former HR Intern", "access_scope": null, "status": "Disabled", "policy_key": "none", "is_admin": false},
+    {"user_id": "USR-008", "name": "Vikram Das", "department": "Engineering", "role": "Support Engineer", "access_scope": "Engineering – operational", "status": "Active", "policy_key": "department_ops", "is_admin": false}
+  ],
+  "units": [
+    {
+      "uid": "hr_trv_01", "department": "HR", "topic": "Travel & Expense",
+      "text": "Travel expense claims for airfare, hotel, and receipts above INR 1,000 must be submitted within fifteen calendar days.",
+      "owner": "HR Operations", "review_cycle": "Annual", "sensitivity": "Highly Confidential", "sensitivity_level": 3,
+      "doc_types": ["Policy", "FAQ"], "trust_tier": "VERIFIED", "trust_score": 0.95, "trust_reasons": [], "occurrence_count": 8
+    },
+    {
+      "uid": "fin_bgt_01", "department": "Finance", "topic": "Budgeting",
+      "text": "Budget variance exceeding ten percent or INR 500,000 (whichever is lower) requires written explanation.",
+      "owner": "Finance Operations", "review_cycle": "Quarterly", "sensitivity": "Confidential", "sensitivity_level": 2,
+      "doc_types": ["Guideline"], "trust_tier": "CAUTION", "trust_score": 0.65, "trust_reasons": ["NO_AUTHORITY"], "occurrence_count": 6
+    },
+    {
+      "uid": "sal_dsc_01", "department": "Sales", "topic": "Discount Approval",
+      "text": "Discounts up to 5% are approved by the account manager and 5-15% by the regional sales manager.",
+      "owner": "Sales Operations", "review_cycle": "Annual", "sensitivity": "Confidential", "sensitivity_level": 2,
+      "doc_types": ["Approval Matrix"], "trust_tier": "LOW", "trust_score": 0.3, "trust_reasons": ["NO_AUTHORITY", "THRESHOLD_CONFLICT"], "occurrence_count": 7
+    }
+  ]
+}

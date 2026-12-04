@@ -1,0 +1,25 @@
+[project]
+name = "aegisiq"
+version = "0.1.0"
+description = "Enterprise Knowledge Intelligence & Secure AI Assistant"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pandas",
+    "openpyxl",
+    "pypdf",
+    "pydantic",
+    "pyyaml",
+    "python-multipart",
+    "httpx",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
