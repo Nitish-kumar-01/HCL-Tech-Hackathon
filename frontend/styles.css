@@ -75,6 +75,18 @@ html.dark .sens-high { background: #7f1d1d; color: #fecaca; }
   transition: all 180ms ease-out;
 }
 
+.badge-slot {
+  width: 36px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  margin: 0 auto 14px auto;
+}
+
+html.dark .badge-slot {
+  background: #334155;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

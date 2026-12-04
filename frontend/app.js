@@ -97,6 +97,20 @@ window.aegisiqApp = function () {
       return (name || "").split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
     },
 
+    badgeColor(uid) {
+      const palette = {
+        "USR-001": "#be185d",
+        "USR-002": "#0f766e",
+        "USR-003": "#6d28d9",
+        "USR-004": "#d97706",
+        "USR-005": "#2563eb",
+        "USR-006": "#0284c7",
+        "USR-007": "#64748b",
+        "USR-008": "#4f46e5",
+      };
+      return palette[uid] || "#2563eb";
+    },
+
     toggleTheme() {
       this.darkMode = !this.darkMode;
       localStorage.setItem("aegis_dark", this.darkMode ? "1" : "0");

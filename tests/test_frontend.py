@@ -47,7 +47,29 @@ def test_fixtures_cover_all_eight_statuses():
 def test_streamlit_app_renders_cleanly():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(BASE_DIR / "streamlit_app.py"), default_timeout=15)
+    at = AppTest.from_file(str(BASE_DIR / "streamlit_app.py"), default_timeout=20)
     at.run()
     assert not at.exception
-    assert any("AegisIQ" in title.value for title in at.title)
+    assert any("Choose an employee to sign in as" in m.value for m in at.markdown)
+    assert any(b.key == "signin_USR-001" for b in at.button)
+
+    # Sign in as Ananya (HR), ask a question, verify Workspace + 403 Admin guard
+    at.button(key="signin_USR-001").click().run()
+    assert not at.exception
+    assert any("Ananya Rao" in m.value for m in at.markdown)
+
+    at.chat_input[0].set_value("What are the rules for travel expense claims?").run()
+    assert not at.exception
+    assert any("economy airfare" in m.value for m in at.markdown)
+
+    at.sidebar.radio[0].set_value("Admin Console").run()
+    assert not at.exception
+    assert any("403" in e.value for e in at.error)
+
+    # Switch to Maya (Admin) and verify Admin Console + Evaluation
+    at.sidebar.button[0].click().run()
+    assert not at.exception
+    at.button(key="signin_USR-005").click().run()
+    at.sidebar.radio[0].set_value("Admin Console").run()
+    assert not at.exception
+    assert not at.error
